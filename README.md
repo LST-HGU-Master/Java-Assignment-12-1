@@ -1,37 +1,60 @@
-# 課題 12-1: 文字列
+# 課題 12-1: 文字列操作（冒険者IDの整形とマスキング）
 
 ### 課題の説明
-次に示す文字列はDNA塩基配列をATGCの4文字で表現したものである。
+冒険者ギルドの会員証データを扱う `GuildCard` クラスを作成しなさい。
+`GuildCard` クラスは、ハイフンや小文字が混在した生の会員ID（`rawId`）をフィールドとして保持し、システム表示用に整形・伏せ字（マスキング）処理を行った文字列を返すメソッドを持つ。
 
-`ATTGAACGGTTGTGTTGATGCATCAGAATGGTTT`
+`ProgC1.main()` を実行したとき、実行結果のようになるように `GuildCard.java` を作成しなさい。
+なお、どちらのメソッドを呼び出しても、**元の `rawId` フィールドの値は変更しない**ようにすること。
 
-このDNA文字列を保持するフィールドと、DNA文字列の塩基対となる文字列を生成するメソッドをもつDNAクラスを作成しなさい。
-ただしDNAは AがT と、GはC と必ず対になる。また元のDNA文字列を保持するフィールド変数の値は変更しないようにすること。
+---
 
-### DNAクラスのメンバ
+### GuildCard クラスのメンバ
 
-| フィールド名 | 型 | 初期値  | アクセス修飾子 |
-|-----|-----|------|-----------------|
-| str | String | 空文字列 | public  | 
+| フィールド名 | 型 | 初期値 | アクセス修飾子 |
+| :--- | :--- | :--- | :--- |
+| `rawId` | `String` | 空文字列（`""`） | `public` |
 
-| メソッド名 | 引数のリスト | 戻り値  | アクセス修飾子 |
-|-------|---------|------|--------|
-| getPair   | なし  | String | public | 
+| メソッド名 | 引数のリスト | 戻り値 | アクセス修飾子 | 処理内容 |
+| :--- | :--- | :--- | :--- | :--- |
+| `getFormattedId` | なし | `String` | `public` | `rawId` からハイフン（`"-"`）をすべて取り除き、英字をすべて**大文字**に変換した文字列を返す。 |
+| `getMaskedId` | なし | `String` | `public` | `getFormattedId()` で整形した文字列のうち、**先頭から末尾4文字の手前までをすべて `"*"` に置き換え、末尾4文字だけを残した文字列**を返す（例：`"AB12CD3456"` → `"******3456"`）。ただし、整形後の文字数が **4文字以下** の場合は `"*"` に置き換えず、整形後の文字列をそのまま返すこと。 |
 
-### ProgC1.java (変更・提出不要)
+> **【実装のヒント】**
+> * 特定の文字列を取り除くには `replace("-", "")`、大文字への変換には `toUpperCase()` が使えます（`String` クラスのメソッドは元の文字列を変更せず、新しい文字列を返します）。
+> * 文字列の長さは `length()` で取得でき、後ろから4文字を取り出すには `substring(長さ - 4)` を使用します。
+> * 先頭側の `"*"` の並びを作るには、`"*"` を必要文字数ぶん連結する（または `repeat` メソッドを使う）と実装できます。
+
+---
+
+### 提出・編集対象ファイル
+
+| ファイル名 | 扱い | 内容 |
+| :--- | :--- | :--- |
+| `GuildCard.java` | **新規作成・提出対象** | 上記仕様に従って `GuildCard` クラスを作成する。 |
+| `ProgC1.java` | **変更・提出不要** | 下記のコードをそのまま使用する。 |
+
+---
+
+### ProgC1.java（変更・提出不要）
 ```java
 public class ProgC1 {
-
     public static void main(String[] args) {
-        DNA dna = new DNA();
-        dna.str = "ATTGAACGGTTGTGTTGATGCATCAGAATGGTTT";
-        System.out.println(dna.getPair());
-    }
+        GuildCard card = new GuildCard();
+        card.rawId = "ab-12cd-3456";
 
+        System.out.println("整形後ID: " + card.getFormattedId());
+        System.out.println("表示用ID: " + card.getMaskedId());
+        System.out.println("元のID  : " + card.rawId);
+    }
 }
 ```
 
-### ProgC1.main()の実行結果
+---
+
+### ProgC1.main() の実行結果
 ```
-TAACTTGCCAACACAACTACGTAGTCTTACCAAA
-```
+整形後ID: AB12CD3456
+表示用ID: ******3456
+元のID  : ab-12cd-3456
+````
